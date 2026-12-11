@@ -93,7 +93,7 @@ static int docMotDong(const char *prompt, char *buffer, size_t size) {// đọc 
 static int docChuoiKhongRong(const char *prompt, char *buffer, size_t size) {// đọc một chuỗi không rỗng từ stdin, bỏ ký tự xuống dòng, loại bỏ khoảng trắng ở đầu và cuối chuỗi
     do {
         if (!docMotDong(prompt, buffer, size)) return 0;// hết dữ liệu
-        if (strcmp(buffer, "b") == 0 || strcmp(buffer, "B") == 0) {// người dùng muốn quay lại menu trước
+        if (strcmp(buffer, "b") == 0 || strcmp(buffer, "B") == 0) {// người dùng muốn quay lại menu trước, nếu người dùng nhập đúng b, B thì return 0
             return 0;// trả về 0 để báo hủy thao tác
         }
         if (buffer[0] == '\0') {// rỗng thì hỏi lại
@@ -104,7 +104,7 @@ static int docChuoiKhongRong(const char *prompt, char *buffer, size_t size) {// 
 }
 
 static int docSoNguyen(const char *prompt, int minimum, int maximum) {// đọc một số nguyên từ stdin, bỏ ký tự xuống dòng, loại bỏ khoảng trắng ở đầu và cuối chuỗi
-    char buffer[64];// bộ đệm để đọc chuỗi từ stdin
+    char buffer[64];// bộ đệm để đọc chuỗi từ stdin, chứa tối đa 64 ký tự
     char *end;// con trỏ để xác định vị trí ký tự không phải số trong chuỗi
     long value;// biến để lưu giá trị số nguyên đọc được
 
@@ -115,7 +115,7 @@ static int docSoNguyen(const char *prompt, int minimum, int maximum) {// đọc 
         }
         errno = 0;// đặt errno về 0 trước khi gọi strtol để kiểm tra lỗi
         end = NULL;// đặt con trỏ end về NULL trước khi gọi strtol
-        value = strtol(buffer, &end, 10);//strtol: chuyển chuỗi sang số nguyên, end trỏ vào ký tự đầu tiên không phải số
+        value = strtol(buffer, &end, 10);//strtol: chuyển chuỗi sang số nguyên, end trỏ vào ký tự đầu tiên không phải số, 10 là số thập phân nhận diện
 
         while (end != NULL && (*end == ' ' || *end == '\t')) {// bỏ qua khoảng trắng ở cuối chuỗi
             ++end;// di chuyển con trỏ end sang ký tự tiếp theo
@@ -175,9 +175,9 @@ static int docGio(const char *prompt, char *buffer, size_t size) {
     }
 }
 
-static int themVaoHangDoi(HeThongDonHang *system, NutDonHang *order_node);// thêm một đơn hàng vào cuối Queue
+static int themVaoHangDoi(HeThongDonHang *system, NutDonHang *order_node);// thêm một đơn hàng vào cuối Queue,   NutDonHang *order_node trỏ vào một đơn hàng thật trong linke list
 
-static int themDonVaoDanhSach(HeThongDonHang *system, const DonHang *order) {// thêm một đơn hàng vào cuối danh sách liên kết
+static int themDonVaoDanhSach(HeThongDonHang *system, const DonHang *order) {// thêm một đơn hàng vào cuối danh sách liên kết,  const DonHang *order là trỏ tới dự liệu đơn hàng mẫu cần đưa vào danh sách
     NutDonHang *node;// nút mới để thêm vào danh sách liên kết
     NutDonHang *tail;// con trỏ tới nút cuối cùng trong danh sách liên kết
 
@@ -190,11 +190,11 @@ static int themDonVaoDanhSach(HeThongDonHang *system, const DonHang *order) {// 
     if (system->orders == NULL) {// danh sách rỗng
         system->orders = node;// nút mới thành head
     } else {
-        tail = system->orders;
+        tail = system->orders;  // nếu dã có đơn đầu tiên thì con trỏ tall xuất phát từ nút đầu tiên 
         while (tail->next != NULL) {// đi đến nút cuối
             tail = tail->next;
         }
-        tail->next = node;// gắn nút mới sau nút cuối
+        tail->next = node;// gắn nút mới sau nút cuối ( node trở thành nút cuối mới) 
     }
 
     if (!themVaoHangDoi(system, node)) {// nếu không thêm được vào Queue thì xóa nút vừa tạo
@@ -203,8 +203,8 @@ static int themDonVaoDanhSach(HeThongDonHang *system, const DonHang *order) {// 
         } else {// nếu nút vừa tạo không phải là nút đầu tiên thì tìm nút trước đó để gỡ nút vừa tạo
             tail->next = NULL;
         }
-        free(node);
-        return 0;
+        free(node); 
+        return 0; 
     }
     return 1;
 }
@@ -218,7 +218,7 @@ static int khoiTaoDuLieuMau(HeThongDonHang *system) {// tạo dữ liệu mẫu 
         {"DH005", "KH04", "11:00", 195000, STATUS_PENDING},
         {"DH006", "KH05", "08:30", 850000, STATUS_PENDING}
     };
-    for (size_t i = 0; i < sizeof(mau) / sizeof(mau[0]); ++i) {
+    for (size_t i = 0; i < sizeof(mau) / sizeof(mau[0]); ++i) {   // mau các đơn
         if (!themDonVaoDanhSach(system, &mau[i])) return 0;
         system->next_order_number++;
     }
@@ -278,7 +278,7 @@ static NutDonHang *goDonKhoiHangDoiTheoMa(HeThongDonHang *system,// tìm và g�
             } else {
                 previous->next = current->next;// nếu nút cần gỡ không phải là nút đầu tiên thì nối nút trước đó với nút tiếp theo của nút cần gỡ
             }
-            if (system->queue_rear == current) {
+            if (system->queue_rear == current) {   // nếu là nút cuôi thì thay nút trước mó thành nút cuối
                 system->queue_rear = previous;// nếu nút cần gỡ là nút cuối cùng thì dời rear sang nút trước đó
             }
             free(current);// giải phóng bộ nhớ cho nút Queue đã gỡ
@@ -352,9 +352,9 @@ static int taoDonHang(HeThongDonHang *system) {
         puts("Da het ma don hang.");
         return 0;
     }
-    snprintf(node->order.id, sizeof(node->order.id),// tạo mã đơn hàng
+    snprintf(node->order.id, sizeof(node->order.id),// tạo mã đơn hàng, và giới hạn 
              "DH%03d", system->next_order_number++);// tăng số thứ tự tiếp theo để tạo mã đơn hàng mới
-
+             // đích                 // nguồn     // giới hạn
     strncpy(node->order.customer_id, customer_id, sizeof(node->order.customer_id) - 1);// chép chuỗi customer_id vào node->order.customer_id, đảm bảo không vượt quá kích thước mảng
     strncpy(node->order.placed_at, placed_at,// chép chuỗi placed_at vào node->order.placed_at, đảm bảo không vượt quá kích thước mảng
             sizeof(node->order.placed_at) - 1);// đảm bảo không vượt quá kích thước mảng
@@ -386,7 +386,7 @@ static int taoDonHang(HeThongDonHang *system) {
 
 
     printf("Da tao don %s. Don dang o trang thai CHO_XU_LY.\n",
-           node->order.id);// in ra thông báo đã tạo đơn hàng mới
+           node->order.id);// in ra thông báo đã tạo đơn hàng mới, trong đó %s được thay bằng mã đơn tự sinh node->order.id
     return 1;
 }
 
@@ -408,7 +408,7 @@ static void inTieuDeBang(void) {// in ra tiêu đề của bảng hiển thị d
 }
 
 static void hienThiDanhSachLienKet(const HeThongDonHang *system) {// hiển thị danh sách liên kết các đơn hàng
-    const NutDonHang *current = system->orders;// con trỏ tới nút hiện tại trong danh sách liên kết
+    const NutDonHang *current = system->orders;// con trỏ tới nút hiện tại trong danh sách liên kết   ( tạo con trỏ tạm current bắt đầu từ nút đầu tiên (system->orders))
 
     printf("\nDANH SACH LIEN KET\n");
     inTieuDeBang();
@@ -417,7 +417,7 @@ static void hienThiDanhSachLienKet(const HeThongDonHang *system) {// hiển th�
         return;
     }
     while (current != NULL) {
-        inMotDon(&current->order);// in ra thông tin của đơn hàng hiện tại
+        inMotDon(&current->order);// in ra thông tin của đơn hàng hiện tại  , Lấy địa chỉ dữ liệu từ order 
         current = current->next;// di chuyển con trỏ tới nút tiếp theo trong danh sách liên kết
     }
 }
@@ -474,14 +474,14 @@ static void huyDonDangCho(HeThongDonHang *system) {// hủy một đơn hàng đ
         printf("Da huy thao tac.\n");
         return;
     }
-    NutHangDoi *current = system->queue_front;// con trỏ tới nút hiện tại trong Queue
+    NutHangDoi *current = system->queue_front;// con trỏ tới nút hiện tại trong Queue( nút đầu) 
     while (current && strcmp(current->order_node->order.id, order_id) != 0)// tìm kiếm nút đơn hàng trong Queue theo mã đơn hàng
         current = current->next;// di chuyển con trỏ tới nút tiếp theo trong Queue
     if (!current) {// nếu không tìm thấy đơn hàng trong Queue thì thông báo lỗi
         printf("Khong tim thay don dang cho co ma %s.\n", order_id);
         return;
     }
-    order_node = current->order_node;// lưu lại con trỏ tới nút đơn hàng trong Linked List
+    order_node = current->order_node;// lưu lại con trỏ tới nút đơn hàng trong Linked List từ nút Queue vừa tìm được
     if (!dayVaoNganXep(system, order_node)) {// nếu không thêm được vào Stack thì thông báo lỗi
         puts("Khong du bo nho de huy don.");
         return;
@@ -515,14 +515,14 @@ static int canDoiCho(const DonHang *left, const DonHang *right, int mode) {// ki
     }
     if (mode == 2 && left->total != right->total) {// nếu chế độ sắp xếp là giảm dần theo tổng tiền và tổng tiền của hai đơn hàng khác nhau thì đổi chỗ
         return left->total < right->total;// nếu tổng tiền của đơn hàng bên trái nhỏ hơn tổng tiền của đơn hàng bên phải thì đổi chỗ
-    }
+    }                              // giờ đứng trước lón hơn thì đổi
     if (mode == 3 && strcmp(left->placed_at, right->placed_at) != 0) {// nếu chế độ sắp xếp là tăng dần theo thời gian đặt hàng và thời gian đặt hàng của hai đơn hàng khác nhau thì đổi chỗ
         return strcmp(left->placed_at, right->placed_at) > 0;// nếu thời gian đặt hàng của đơn hàng bên trái lớn hơn thời gian đặt hàng của đơn hàng bên phải thì đổi chỗ
-    }
+    }                             // giò đứng trước nhỏ hơn thì giữ nguyên
     if (mode == 4 && strcmp(left->placed_at, right->placed_at) != 0) {// nếu chế độ sắp xếp là giảm dần theo thời gian đặt hàng và thời gian đặt hàng của hai đơn hàng khác nhau thì đổi chỗ
         return strcmp(left->placed_at, right->placed_at) < 0;// nếu thời gian đặt hàng của đơn hàng bên trái nhỏ hơn thời gian đặt hàng của đơn hàng bên phải thì đổi chỗ
     }
-    return strcmp(left->id, right->id) > 0;
+    return strcmp(left->id, right->id) > 0;  // nếu bằng nhau thì so sánh bằng ib đơn trước lớn hơn thì đổi chỗ 
 }
 
 static void sapXepNoiBotVaHienThi(HeThongDonHang *system) {// sắp xếp danh sách liên kết các đơn hàng theo chế độ sắp xếp và hiển thị kết quả
@@ -544,17 +544,17 @@ static void sapXepNoiBotVaHienThi(HeThongDonHang *system) {// sắp xếp danh s
     }
 
     /* Doi lien ket hai nut ke nhau, giu dia chi don cho Queue va Stack. Queue và Stack đang trỏ tới các nút này. Nếu chép dữ liệu qua lại giữa các nút thì "đơn DH001" có thể bị chuyển sang nút khác, còn Queue vẫn trỏ vào nút cũ và sẽ trỏ nhầm đơn.Đổi liên kết thì nút giữ nguyên địa chỉ, nên Queue và Stack không bị ảnh hưởng.*/
-    int swapped;
+    int swapped;  // 0 là chưa đổi chỗ , 1 là đổi chỗ 
     do {
-        NutDonHang **link = &system->orders;// con trỏ tới con trỏ của nút hiện tại trong danh sách liên kết
+        NutDonHang **link = &system->orders;// con trỏ tới con trỏ của nút hiện tại trong danh sách liên kết, và có thể sang nút tiếp theo
         swapped = 0;// đầu mỗi lượt: giả sử chưa đổi gì
-        while ((*link)->next != sorted) {// nếu nút tiếp theo chưa phải là nút cuối cùng đã được sắp xếp thì tiếp tục so sánh
-            NutDonHang *left = *link;// con trỏ tới nút hiện tại trong danh sách liên kết
+        while ((*link)->next != sorted) {// nếu nút tiếp theo chưa phải là nút cuối cùng đã được sắp xếp thì tiếp tục so sánh   ( xem nút sau có hợp lệ hay không) 
+            NutDonHang *left = *link;// con trỏ tới nút hiện tại trong danh sách liên kết  
             NutDonHang *right = left->next;// con trỏ tới nút tiếp theo trong danh sách liên kết
             if (canDoiCho(&left->order, &right->order, mode)) {// nếu cần đổi chỗ hai nút thì thực hiện đổi liên kết
-                left->next = right->next; // left trỏ tới nút sau right
-                right->next = left;// right trỏ tới left
-                *link = right;// gắn ô đang trỏ vào left (là head hoặc next của nút trước) sang right
+                left->next = right->next; // left trỏ tới nút sau right  
+                right->next = left;// right trỏ tới left 
+                *link = right;// gắn ô đang trỏ vào left (là head hoặc next của nút trước) sang right  
                 swapped = 1;// có đổi chỗ → ghi nhớ
             }
             link = &(*link)->next;// di chuyển con trỏ tới con trỏ của nút tiếp theo trong danh sách liên kết
